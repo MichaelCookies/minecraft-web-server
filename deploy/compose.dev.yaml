@@ -1,0 +1,31 @@
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-micky_dev_root}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-micky_game_world}
+      MYSQL_USER: ${MYSQL_USER:-micky_site}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-micky_dev_password}
+    ports:
+      - "127.0.0.1:${DEV_MYSQL_PORT:-3307}:3306"
+    volumes:
+      - mysql-dev-data:/var/lib/mysql
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "mysqladmin",
+          "ping",
+          "-h",
+          "localhost",
+          "-u",
+          "root",
+          "-p${MYSQL_ROOT_PASSWORD:-micky_dev_root}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  mysql-dev-data:

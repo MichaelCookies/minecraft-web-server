@@ -1,0 +1,232 @@
+/* ============================================================
+   服务器深度展示页（/servers）、原生 SVG 24h 趋势图与网盘整合包下载卡
+   ============================================================ */
+@layer layout {
+  .server-endpoint-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(110px, 0.8fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .server-endpoint-item {
+    width: 100%;
+    border: 0;
+    color: var(--m3-on-surface);
+    text-align: start;
+  }
+  .server-endpoint-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--m3-on-surface-variant);
+    white-space: nowrap;
+  }
+  .server-guide-box {
+    padding: 14px 16px;
+    border-radius: var(--m3-shape-md);
+    background-color: var(--m3-surface-container-low);
+  }
+  [data-theme-variant="dark"] .server-guide-box {
+    background-color: var(--m3-surface-container-lowest);
+  }
+  .server-guide-heading {
+    margin: 0 0 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--m3-on-surface);
+  }
+  .server-guide-text {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--m3-on-surface-variant);
+  }
+
+  .server-history-card {
+    gap: 20px;
+  }
+  [data-theme-variant="light"] .server-history-card,
+  [data-theme-variant="light"] .pack-card {
+    background-color: var(--m3-surface-container-lowest);
+  }
+  .server-history-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .server-stat-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 16px;
+    border-radius: var(--m3-shape-md);
+    background-color: var(--m3-surface-container-low);
+  }
+  [data-theme-variant="dark"] .server-stat-cell {
+    background-color: var(--m3-surface-container-high);
+  }
+  .server-stat-label {
+    font-size: 13px;
+    color: var(--m3-on-surface-variant);
+  }
+  .server-stat-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--m3-on-surface);
+  }
+
+  .server-chart-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .server-chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    font-size: 13px;
+    color: var(--m3-on-surface-variant);
+  }
+  .server-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .server-legend-swatch {
+    width: 12px;
+    height: 4px;
+    border-radius: 2px;
+  }
+  .server-legend-swatch--players {
+    background-color: var(--m3-primary);
+  }
+  .server-legend-swatch--memory {
+    background-color: var(--m3-tertiary);
+  }
+  .server-chart-svg {
+    width: 100%;
+    height: auto;
+    max-height: 180px;
+    display: block;
+    border-radius: var(--m3-shape-md);
+    background-color: var(--m3-surface-container-low);
+  }
+  [data-theme-variant="dark"] .server-chart-svg {
+    background-color: var(--m3-surface-container-lowest);
+  }
+  .server-chart-gridline {
+    stroke: color-mix(in srgb, var(--m3-outline-variant) 55%, transparent);
+    stroke-width: 1;
+    stroke-dasharray: 4 4;
+  }
+  .server-chart-baseline {
+    stroke: var(--m3-outline-variant);
+    stroke-width: 1;
+  }
+  .server-chart-area {
+    fill: color-mix(in srgb, var(--m3-primary) 16%, transparent);
+  }
+  .server-chart-line {
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .server-chart-line--players {
+    stroke: var(--m3-primary);
+  }
+  .server-chart-line--memory {
+    stroke: var(--m3-tertiary);
+    stroke-width: 1.75;
+    stroke-dasharray: 5 4;
+  }
+  .server-chart-dot {
+    fill: var(--m3-primary);
+    stroke: var(--m3-surface);
+    stroke-width: 1.5;
+  }
+  .server-chart-axis {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--m3-on-surface-variant);
+  }
+
+  .pack-catalog-stack {
+    display: grid;
+    gap: 20px;
+  }
+  .pack-card {
+    gap: 14px;
+  }
+  .pack-title-block {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .hero-badges {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .pack-actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .pack-pending-text {
+    font-size: 13px;
+    color: var(--m3-on-surface-variant);
+  }
+  .pack-desc {
+    color: var(--m3-on-surface-variant);
+  }
+  .pack-disclosure {
+    margin-top: 4px;
+  }
+  .pack-version-list {
+    display: grid;
+    gap: 14px;
+    padding: 0 20px 16px;
+  }
+  .pack-version-item {
+    padding-top: 12px;
+    border-top: 1px solid var(--m3-outline-variant);
+    display: grid;
+    gap: 6px;
+  }
+  .pack-date {
+    font-size: 13px;
+    color: var(--m3-on-surface-variant);
+  }
+  .pack-meta-line,
+  .pack-changelog {
+    font-size: 14px;
+    color: var(--m3-on-surface-variant);
+  }
+  .pack-sha-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--m3-on-surface-variant);
+  }
+
+  @media (max-width: 820px) {
+    .server-history-stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    .server-endpoint-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+}

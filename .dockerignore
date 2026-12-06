@@ -1,0 +1,13 @@
+node_modules
+dist
+.local
+.git
+.gitignore
+.env
+.env.*
+deploy/.env
+backups
+coverage
+tests
+docs
+*.log

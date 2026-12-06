@@ -1,0 +1,77 @@
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-micky_game_world}
+      MYSQL_USER: ${MYSQL_USER:-micky_site}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks: [data]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "mysqladmin",
+          "ping",
+          "-h",
+          "localhost",
+          "-p${MYSQL_ROOT_PASSWORD}",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  app:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 8080
+      BIND_ADDRESS: 0.0.0.0
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: ${MYSQL_USER:-micky_site}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-micky_game_world}
+      MYSQL_AUTO_CREATE_DATABASE: "0"
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_INITIAL_PASSWORD: ${ADMIN_INITIAL_PASSWORD:?set ADMIN_INITIAL_PASSWORD}
+      APP_ALLOWED_HOSTS: ${APP_ALLOWED_HOSTS:-localhost:8080}
+      PUBLIC_STATUS_URL: ${PUBLIC_STATUS_URL:-http://example.com/api/v1/status}
+      PUBLIC_HISTORY_URL: ${PUBLIC_HISTORY_URL:-}
+      OPS_PROVIDER: ${OPS_PROVIDER:-mock}
+      OPS_OWNER_PLAYER: ${OPS_OWNER_PLAYER:-ServerOwner}
+      CLOUD_CONTROL_URL: ${CLOUD_CONTROL_URL:-}
+      CLOUD_CONTROL_TOKEN_FILE: ${CLOUD_CONTROL_TOKEN_FILE:-}
+      CLOUD_OPS_HELPER_URL: ${CLOUD_OPS_HELPER_URL:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-1}
+      UPLOAD_DIR: /data/uploads
+    volumes:
+      - uploads-data:/data/uploads
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks: [data, edge, site-data]
+  web:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-80}:8080"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on: [app]
+    networks: [edge]
+networks:
+  edge:
+  data:
+    internal: true
+  site-data:
+    external: true
+    name: minecraft-site-data
+volumes:
+  mysql-data:
+  uploads-data:

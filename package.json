@@ -1,0 +1,56 @@
+{
+  "name": "minecraft-web-server",
+  "version": "1.0.0",
+  "license": "MIT",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MichaelCookies/minecraft-web-server.git"
+  },
+  "type": "module",
+  "scripts": {
+    "db:start": "node scripts/db-local.mjs start",
+    "db:stop": "node scripts/db-local.mjs stop",
+    "db:docker:up": "docker compose -f deploy/compose.dev.yaml up -d --wait",
+    "db:docker:down": "docker compose -f deploy/compose.dev.yaml down",
+    "dev": "node scripts/dev.mjs",
+    "check:shared": "node scripts/tasks.mjs check:shared",
+    "check:server": "node scripts/tasks.mjs check:server",
+    "check:client": "node scripts/tasks.mjs check:client",
+    "check": "node scripts/tasks.mjs check",
+    "build:client": "node scripts/tasks.mjs build:client",
+    "build:server": "node scripts/tasks.mjs build:server",
+    "build": "node scripts/tasks.mjs build",
+    "start": "node dist/server/index.mjs",
+    "test:unit": "node scripts/tasks.mjs test:unit",
+    "test:integration": "node scripts/tasks.mjs test:integration",
+    "test": "node scripts/tasks.mjs test:unit",
+    "admin:reset": "node scripts/tasks.mjs admin:reset",
+    "format": "prettier --write src shared server tests vite.config.ts scripts/*.mjs scripts/lib/*.mjs"
+  },
+  "dependencies": {
+    "@material/material-color-utilities": "^0.4.0",
+    "highlight.js": "^11.12.0",
+    "marked": "^18.3.0",
+    "mysql2": "^3.24.6",
+    "sanitize-html": "^2.18.2",
+    "zod": "4.6.5"
+  },
+  "devDependencies": {
+    "@mdi/js": "7.4.47",
+    "@types/css-tree": "^3.2.0",
+    "@types/node": "^24.0.0",
+    "@types/sanitize-html": "^2.16.2",
+    "@vitejs/plugin-vue": "6.0.9",
+    "css-tree": "^3.2.1",
+    "esbuild": "0.28.2",
+    "pinia": "4.0.3",
+    "prettier": "^3.9.9",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.0",
+    "vite": "8.3.2",
+    "vue": "3.5.43",
+    "vue-router": "5.3.1",
+    "vue-tsc": "3.3.12"
+  }
+}

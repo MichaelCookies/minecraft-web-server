@@ -1,0 +1,13 @@
+/* ============================================================
+   样式分层入口（纯 Vue 3 + 原生 HTML + MD3E，4 层级联）
+   @layer tokens 由 src/theme/plugin.ts 在首帧同步编译注入 <head>
+   ============================================================ */
+@layer tokens, base, components, layout;
+
+@import "./base.css";
+@import "./components.css";
+@import "./prose.css";
+@import "./layout.css";
+@import "./servers.css";
+@import "./articles.css";
+@import "./admin.css";

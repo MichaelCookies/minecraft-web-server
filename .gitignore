@@ -1,0 +1,14 @@
+.local/
+.artifacts/
+*.log
+node_modules/
+.pnpm-store/
+.env
+.env.*
+!.env.example
+!.env.local.example
+*.pem
+*.key
+dist/
+.cache/
+backups/
