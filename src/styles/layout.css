@@ -55,7 +55,7 @@
     flex-shrink: 0;
     height: 36px;
     padding: 6px 10px;
-    border-radius: 10px;
+    border-radius: var(--m3-shape-sm);
     background-color: var(--m3-primary);
     color: var(--m3-on-primary);
     transition:
@@ -469,7 +469,7 @@
     justify-content: space-between;
     gap: 12px;
     padding: 10px 14px;
-    border-radius: 12px;
+    border-radius: var(--m3-shape-md);
     background-color: var(--m3-surface-container);
     cursor: pointer;
     transition:
@@ -592,6 +592,10 @@
     border: 1px solid var(--m3-outline-variant);
     flex-shrink: 0;
   }
+  .theme-swatch-dot--pixel {
+    border-radius: 0;
+    border-color: var(--m3-outline);
+  }
 
   /* 页脚收口 */
   .app-footer {
@@ -695,7 +699,7 @@
     .page-hero,
     .metric-bento-card {
       padding: 20px;
-      border-radius: 20px;
+      border-radius: var(--m3-shape-lg);
     }
     .page-hero {
       min-height: 120px;

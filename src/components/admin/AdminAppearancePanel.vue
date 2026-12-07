@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import { builtinThemes } from "../../../shared/builtins";
+import {
+  builtinThemePacks,
+  resolveCounterpartThemeId,
+  resolveThemePackage,
+  themesForPack,
+  type ThemeSurfaceStyle,
+} from "../../../shared/builtins";
 import type { Settings } from "../../../shared/models";
 import { useWorkspace } from "../../stores/workspace";
 import AppSelect, { type SelectOption } from "../AppSelect.vue";
@@ -13,13 +19,26 @@ const world = useWorkspace();
 const settings = ref<Settings | null>(null);
 const settingsRevision = ref("");
 
+const selectedPackId = computed<ThemeSurfaceStyle>(() =>
+  resolveThemePackage(settings.value?.activeTheme).craft.surfaceStyle,
+);
+
+const packOptions: ReadonlyArray<SelectOption> = builtinThemePacks.map(
+  (pack) => ({
+    value: pack.id,
+    label: pack.name,
+    description: pack.description,
+  }),
+);
+
 const themeOptions = computed<SelectOption[]>(() => {
-  const variant = settings.value?.activeVariant ?? "dark";
-  return builtinThemes.map((pkg) => ({
+  const variant = settings.value?.activeVariant ?? "light";
+  return themesForPack(selectedPackId.value).map((pkg) => ({
     value: pkg.id,
     label: pkg.name,
     description: pkg.description,
     swatches: pkg.preview[variant],
+    swatchSquare: pkg.craft.surfaceStyle === "pixel",
   }));
 });
 
@@ -32,9 +51,19 @@ const variantOptions: ReadonlyArray<SelectOption> = [
   {
     value: "dark",
     label: "深色外观",
-    description: "暗色分层表面与柔和氛围微光",
+    description: "暗色分层表面与沉静文字",
   },
 ];
+
+function onPackChange(value: string) {
+  if (!settings.value) return;
+  if (value === "pixel" || value === "md3e") {
+    settings.value.activeTheme = resolveCounterpartThemeId(
+      settings.value.activeTheme,
+      value,
+    );
+  }
+}
 
 function onVariantChange(value: string) {
   if (!settings.value) return;
@@ -70,11 +99,17 @@ defineExpose({ reload });
 
 <template>
   <div v-if="settings" role="tabpanel" class="field-stack">
-    <p>未单独设置个人偏好的访客将默认使用以下主题风格与深浅外观。</p>
-    <div class="form-grid">
+    <p>未单独设置个人偏好的访客将默认使用以下主题包、配色与深浅外观。</p>
+    <div class="appearance-grid-3">
+      <AppSelect
+        :model-value="selectedPackId"
+        label="网站默认主题包"
+        :options="packOptions"
+        @update:model-value="onPackChange"
+      />
       <AppSelect
         v-model="settings.activeTheme"
-        label="网站默认主题风格"
+        label="网站默认主题配色"
         :options="themeOptions"
       />
       <AppSelect

@@ -218,6 +218,55 @@ onBeforeUnmount(() => {
               role="menu"
               class="md3e-menu md3e-menu--wide"
             >
+              <div class="md3e-menu-header">主题包</div>
+              <button
+                v-for="pack in theme.packs"
+                :key="pack.id"
+                type="button"
+                role="menuitemradio"
+                :aria-checked="theme.activePackId.value === pack.id"
+                class="md3e-menu-item"
+                :class="{
+                  'is-active': theme.activePackId.value === pack.id,
+                }"
+                @click="theme.setPack(pack.id)"
+              >
+                <span class="md3e-menu-item-title">{{ pack.name }}</span>
+              </button>
+
+              <hr class="md3e-divider" />
+              <div class="md3e-menu-header">主题配色</div>
+              <button
+                v-for="pkg in theme.packThemes.value"
+                :key="pkg.id"
+                type="button"
+                role="menuitemradio"
+                :aria-checked="theme.activeThemeId.value === pkg.id"
+                class="md3e-menu-item md3e-menu-item--row"
+                :class="{
+                  'is-active': theme.activeThemeId.value === pkg.id,
+                }"
+                @click="
+                  theme.setTheme(pkg.id);
+                  closeMenus();
+                "
+              >
+                <span
+                  class="theme-swatch-dot"
+                  :class="{
+                    'theme-swatch-dot--pixel':
+                      pkg.craft.surfaceStyle === 'pixel',
+                  }"
+                  aria-hidden="true"
+                  :style="{
+                    backgroundColor:
+                      pkg.preview[theme.resolvedVariant.value][0],
+                  }"
+                />
+                <span class="md3e-menu-item-title">{{ pkg.name }}</span>
+              </button>
+
+              <hr class="md3e-divider" />
               <div class="md3e-menu-header">色彩模式</div>
               <button
                 v-for="option in appearanceOptions"
@@ -235,34 +284,6 @@ onBeforeUnmount(() => {
                 "
               >
                 <span class="md3e-menu-item-title">{{ option.title }}</span>
-              </button>
-
-              <hr class="md3e-divider" />
-              <div class="md3e-menu-header">主题风格</div>
-              <button
-                v-for="pkg in theme.themes"
-                :key="pkg.id"
-                type="button"
-                role="menuitemradio"
-                :aria-checked="theme.activeThemeId.value === pkg.id"
-                class="md3e-menu-item md3e-menu-item--row"
-                :class="{
-                  'is-active': theme.activeThemeId.value === pkg.id,
-                }"
-                @click="
-                  theme.setTheme(pkg.id);
-                  closeMenus();
-                "
-              >
-                <span
-                  class="theme-swatch-dot"
-                  aria-hidden="true"
-                  :style="{
-                    backgroundColor:
-                      pkg.preview[theme.resolvedVariant.value][0],
-                  }"
-                />
-                <span class="md3e-menu-item-title">{{ pkg.name }}</span>
               </button>
 
               <hr class="md3e-divider" />

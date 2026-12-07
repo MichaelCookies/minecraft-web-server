@@ -408,7 +408,7 @@
   @media (max-width: 640px) {
     .workbench-body {
       padding: 20px;
-      border-radius: 20px;
+      border-radius: var(--m3-shape-lg);
     }
     .admin-audit-item {
       grid-template-columns: 1fr auto;

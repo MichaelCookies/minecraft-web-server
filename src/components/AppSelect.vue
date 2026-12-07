@@ -9,6 +9,7 @@ export interface SelectOption {
   label: string;
   description?: string;
   swatches?: readonly string[];
+  swatchSquare?: boolean;
 }
 
 const props = withDefaults(
@@ -145,6 +146,7 @@ onBeforeUnmount(() => {
               v-for="(swatch, idx) in selectedOption.swatches"
               :key="idx"
               class="theme-swatch-dot"
+              :class="{ 'theme-swatch-dot--pixel': selectedOption.swatchSquare }"
               :style="{ backgroundColor: swatch }"
             />
           </span>
@@ -193,6 +195,7 @@ onBeforeUnmount(() => {
                     v-for="(swatch, idx) in option.swatches"
                     :key="idx"
                     class="theme-swatch-dot"
+                    :class="{ 'theme-swatch-dot--pixel': option.swatchSquare }"
                     :style="{ backgroundColor: swatch }"
                   />
                 </span>

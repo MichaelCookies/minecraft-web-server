@@ -17,6 +17,70 @@ export type MotionPresetName =
   | "panel"
   | "feedback";
 
+/** 主题表面工艺风格（现代流体 MD3E 或 MC 像素硬边）。 */
+export type ThemeSurfaceStyle = "md3e" | "pixel";
+
+/** 跨主题包一一对应的色彩家族键。 */
+export type ThemeColorFamily = "emerald" | "lapis" | "copper";
+
+/** 单个明暗模态下的表面工艺扩展色板（全部使用 6 位 HEX）。 */
+export interface ThemeCraftModeColors {
+  frame: string;
+  cardBorder: string;
+  cardShadow: string;
+  slotBorder: string;
+  primaryFace: string;
+  primaryHi: string;
+  primaryLip: string;
+  primaryOn: string;
+  secondaryFace: string;
+  secondaryHi: string;
+  secondaryLip: string;
+  secondaryOn: string;
+}
+
+/** 主题表面工艺尺度与双模态工艺配色契约。 */
+export interface ThemeCraftTokens {
+  surfaceStyle: ThemeSurfaceStyle;
+  borderWidth: string;
+  buttonLip: string;
+  cardLip: string;
+  bevelSize: string;
+  gridSize: string;
+  light: ThemeCraftModeColors;
+  dark: ThemeCraftModeColors;
+}
+
+/** 主题工艺色的键名清单（用于构造与合规校验）。 */
+export const THEME_CRAFT_COLOR_KEYS = [
+  "frame",
+  "cardBorder",
+  "cardShadow",
+  "slotBorder",
+  "primaryFace",
+  "primaryHi",
+  "primaryLip",
+  "primaryOn",
+  "secondaryFace",
+  "secondaryHi",
+  "secondaryLip",
+  "secondaryOn",
+] as const;
+
+export type ThemeCraftColorKey = (typeof THEME_CRAFT_COLOR_KEYS)[number];
+
+/** 可局部覆写的主题工艺规约。 */
+export interface ThemeCraftSpec {
+  surfaceStyle?: ThemeSurfaceStyle;
+  borderWidth?: string;
+  buttonLip?: string;
+  cardLip?: string;
+  bevelSize?: string;
+  gridSize?: string;
+  light?: Partial<ThemeCraftModeColors>;
+  dark?: Partial<ThemeCraftModeColors>;
+}
+
 /** 动效预设：时长、缓动、位移、缩放与双轨元数据。 */
 export interface MotionPreset {
   duration: number;
@@ -146,6 +210,8 @@ export interface Md3eThemeSeedSpec {
   id: string;
   name: string;
   description: string;
+  /** 跨主题包对应的色系家族（默认 emerald）。 */
+  family?: ThemeColorFamily;
   /** 主种子色（HEX）。 */
   seed: string;
   /** 可选辅色种子（不传则由主色色相自动推导低彩度辅色板）。 */
@@ -164,6 +230,7 @@ export interface Md3eThemeSeedSpec {
   typography?: Partial<Md3TypographyTokens>;
   layout?: Partial<Md3LayoutTokens>;
   motion?: Partial<Md3MotionSystem>;
+  craft?: ThemeCraftSpec;
 }
 
 /** 编译就绪的标准 MD3E 主题包实例。 */
@@ -171,6 +238,7 @@ export interface Md3eThemePackage {
   id: string;
   name: string;
   description: string;
+  family: ThemeColorFamily;
   seed: string;
   palette: {
     light: Md3ColorRoles;
@@ -186,6 +254,7 @@ export interface Md3eThemePackage {
   typography: Md3TypographyTokens;
   layout: Md3LayoutTokens;
   motion: Md3MotionSystem;
+  craft: ThemeCraftTokens;
 }
 
 const spatialFastPreset: MotionPreset = {
@@ -299,6 +368,155 @@ export const DEFAULT_MOTION_SYSTEM: Md3MotionSystem = {
     panel: { ...spatialDefaultPreset, distance: 12, scale: 1 },
     feedback: { ...effectDefaultPreset, distance: 0, scale: 0.98 },
   },
+};
+
+export const PIXEL_SHAPE_SCALE: Md3ShapeScale = {
+  xs: "0px",
+  sm: "0px",
+  md: "0px",
+  lg: "0px",
+  xl: "0px",
+  pillBtn: "0px",
+  pressed: "0px",
+  selected: "0px",
+  full: "0px",
+};
+
+const pixelSpatialFastPreset: MotionPreset = {
+  duration: 75,
+  easing: "linear",
+  standardEasing: "linear",
+  distance: 4,
+  scale: 1,
+  track: "spatial",
+};
+
+const pixelSpatialDefaultPreset: MotionPreset = {
+  duration: 110,
+  easing: "linear",
+  standardEasing: "linear",
+  distance: 6,
+  scale: 1,
+  track: "spatial",
+};
+
+const pixelSpatialSlowPreset: MotionPreset = {
+  duration: 140,
+  easing: "linear",
+  standardEasing: "linear",
+  distance: 8,
+  scale: 1,
+  track: "spatial",
+};
+
+const pixelEffectFastPreset: MotionPreset = {
+  duration: 75,
+  easing: "linear",
+  distance: 0,
+  scale: 1,
+  track: "effect",
+};
+
+const pixelEffectDefaultPreset: MotionPreset = {
+  duration: 100,
+  easing: "linear",
+  distance: 0,
+  scale: 1,
+  track: "effect",
+};
+
+const pixelEffectSlowPreset: MotionPreset = {
+  duration: 130,
+  easing: "linear",
+  distance: 0,
+  scale: 1,
+  track: "effect",
+};
+
+export const PIXEL_MOTION_SYSTEM: Md3MotionSystem = {
+  standardDurationScale: 1,
+  presets: {
+    spatialFast: pixelSpatialFastPreset,
+    spatialDefault: pixelSpatialDefaultPreset,
+    spatialSlow: pixelSpatialSlowPreset,
+    effectFast: pixelEffectFastPreset,
+    effectDefault: pixelEffectDefaultPreset,
+    effectSlow: pixelEffectSlowPreset,
+    menu: { ...pixelSpatialFastPreset },
+    panel: { ...pixelSpatialDefaultPreset },
+    feedback: { ...pixelEffectDefaultPreset },
+  },
+};
+
+export const PIXEL_SURFACE_LIGHT_OVERRIDES: Partial<Md3ColorRoles> = {
+  background: "#E4E7EA",
+  "on-background": "#181C20",
+  surface: "#E4E7EA",
+  "surface-dim": "#C5CCD3",
+  "surface-bright": "#FAFBFB",
+  "surface-container-lowest": "#F7F8F9",
+  "surface-container-low": "#EEF0F2",
+  "surface-container": "#DFE3E7",
+  "surface-container-high": "#D5DADE",
+  "surface-container-highest": "#CFD5DB",
+  "on-surface": "#181C20",
+  "on-surface-variant": "#525C65",
+  outline: "#6E7781",
+  "outline-variant": "#9AA2AA",
+  "inverse-surface": "#23282D",
+  "inverse-on-surface": "#F2F4F6",
+  scrim: "#000000",
+};
+
+export const PIXEL_SURFACE_DARK_OVERRIDES: Partial<Md3ColorRoles> = {
+  background: "#131517",
+  "on-background": "#ECEFF2",
+  surface: "#131517",
+  "surface-dim": "#0E1012",
+  "surface-bright": "#32383E",
+  "surface-container-lowest": "#15181B",
+  "surface-container-low": "#1A1D20",
+  "surface-container": "#202428",
+  "surface-container-high": "#32383E",
+  "surface-container-highest": "#3B424A",
+  "on-surface": "#ECEFF2",
+  "on-surface-variant": "#9AA3AD",
+  outline: "#636C76",
+  "outline-variant": "#383F47",
+  "inverse-surface": "#ECEFF2",
+  "inverse-on-surface": "#181C20",
+  scrim: "#000000",
+};
+
+export const PIXEL_CRAFT_BASE = {
+  surfaceStyle: "pixel" as const,
+  borderWidth: "2px",
+  buttonLip: "2px",
+  cardLip: "3px",
+  bevelSize: "2px",
+  gridSize: "16px",
+};
+
+export const PIXEL_CRAFT_LIGHT_DEFAULTS = {
+  frame: "#23282D",
+  cardBorder: "#9AA2AA",
+  cardShadow: "#B8C0C8",
+  slotBorder: "#B8C0C8",
+  secondaryFace: "#D5DADE",
+  secondaryHi: "#F2F4F6",
+  secondaryLip: "#9EA6AE",
+  secondaryOn: "#1B2024",
+};
+
+export const PIXEL_CRAFT_DARK_DEFAULTS = {
+  frame: "#090A0B",
+  cardBorder: "#383F47",
+  cardShadow: "#0B0D0E",
+  slotBorder: "#2C3238",
+  secondaryFace: "#32383E",
+  secondaryHi: "#4B535C",
+  secondaryLip: "#1B1F23",
+  secondaryOn: "#EBEFF2",
 };
 
 function toneHex(palette: TonalPalette, tone: number): string {
@@ -451,6 +669,27 @@ export function generateHctPalettes(spec: {
   return { light, dark };
 }
 
+function deriveCraftModeColors(
+  roles: Md3ColorRoles,
+  overrides?: Partial<ThemeCraftModeColors>,
+): ThemeCraftModeColors {
+  return {
+    frame: roles.outline,
+    cardBorder: roles["outline-variant"],
+    cardShadow: roles.scrim,
+    slotBorder: roles["outline-variant"],
+    primaryFace: roles.primary,
+    primaryHi: roles["primary-fixed"],
+    primaryLip: roles["on-primary-fixed"],
+    primaryOn: roles["on-primary"],
+    secondaryFace: roles["secondary-container"],
+    secondaryHi: roles["secondary-fixed"],
+    secondaryLip: roles["on-secondary-fixed"],
+    secondaryOn: roles["on-secondary-container"],
+    ...overrides,
+  };
+}
+
 /**
  * 定义并构建一个强类型 MD3E 主题包。
  */
@@ -494,11 +733,22 @@ export function defineMd3eTheme(spec: Md3eThemeSeedSpec): Md3eThemePackage {
       ...spec.motion?.presets,
     },
   };
+  const craft: ThemeCraftTokens = {
+    surfaceStyle: spec.craft?.surfaceStyle ?? "md3e",
+    borderWidth: spec.craft?.borderWidth ?? "1px",
+    buttonLip: spec.craft?.buttonLip ?? "0px",
+    cardLip: spec.craft?.cardLip ?? "0px",
+    bevelSize: spec.craft?.bevelSize ?? "0px",
+    gridSize: spec.craft?.gridSize ?? "0px",
+    light: deriveCraftModeColors(light, spec.craft?.light),
+    dark: deriveCraftModeColors(dark, spec.craft?.dark),
+  };
 
   return {
     id: spec.id,
     name: spec.name,
     description: spec.description,
+    family: spec.family ?? "emerald",
     seed: spec.seed.toUpperCase(),
     palette: { light, dark },
     preview: {
@@ -511,6 +761,79 @@ export function defineMd3eTheme(spec: Md3eThemeSeedSpec): Md3eThemePackage {
     typography,
     layout,
     motion,
+    craft,
+  };
+}
+
+/**
+ * 定义并构建一个 MC Ore UI 像素硬边主题包（自动注入 2px/2px/3px 硬边工艺标尺与双态中性表面）。
+ */
+export function definePixelTheme(
+  spec: Md3eThemeSeedSpec & {
+    primaryCraft: {
+      primaryFace: string;
+      primaryHi: string;
+      primaryLip: string;
+      primaryOn: string;
+    };
+  },
+): Md3eThemePackage {
+  const pkg = defineMd3eTheme({
+    ...spec,
+    overrides: {
+      light: {
+        ...PIXEL_SURFACE_LIGHT_OVERRIDES,
+        ...spec.overrides?.light,
+      },
+      dark: {
+        ...PIXEL_SURFACE_DARK_OVERRIDES,
+        ...spec.overrides?.dark,
+      },
+    },
+    shape: {
+      ...PIXEL_SHAPE_SCALE,
+      ...spec.shape,
+    },
+    elevation: {
+      cardLight: "none",
+      menu: "none",
+      dialog: "none",
+      darkAtmospherePercent: 0,
+      ...spec.elevation,
+    },
+    layout: {
+      panelRadiusPx: 0,
+      ...spec.layout,
+    },
+    motion: {
+      standardDurationScale: PIXEL_MOTION_SYSTEM.standardDurationScale,
+      presets: {
+        ...PIXEL_MOTION_SYSTEM.presets,
+        ...spec.motion?.presets,
+      },
+    },
+    craft: {
+      ...PIXEL_CRAFT_BASE,
+      ...spec.craft,
+      light: {
+        ...PIXEL_CRAFT_LIGHT_DEFAULTS,
+        ...spec.primaryCraft,
+        ...spec.craft?.light,
+      },
+      dark: {
+        ...PIXEL_CRAFT_DARK_DEFAULTS,
+        ...spec.primaryCraft,
+        ...spec.craft?.dark,
+      },
+    },
+  });
+
+  return {
+    ...pkg,
+    preview: {
+      light: [pkg.craft.light.primaryFace, pkg.craft.light.primaryHi, pkg.craft.light.cardBorder],
+      dark: [pkg.craft.dark.primaryFace, pkg.craft.dark.primaryHi, pkg.craft.dark.cardBorder],
+    },
   };
 }
 
@@ -520,13 +843,30 @@ function serializeColorVars(roles: Md3ColorRoles): string {
   );
 }
 
+function serializeCraftColorVars(craft: ThemeCraftModeColors): string {
+  return (
+    `--m3-pixel-frame:${craft.frame};` +
+    `--m3-card-border:${craft.cardBorder};` +
+    `--m3-card-shadow-color:${craft.cardShadow};` +
+    `--m3-slot-border:${craft.slotBorder};` +
+    `--m3-btn-primary-bg:${craft.primaryFace};` +
+    `--m3-btn-primary-fg:${craft.primaryOn};` +
+    `--m3-btn-primary-hi:${craft.primaryHi};` +
+    `--m3-btn-primary-lip:${craft.primaryLip};` +
+    `--m3-btn-secondary-bg:${craft.secondaryFace};` +
+    `--m3-btn-secondary-fg:${craft.secondaryOn};` +
+    `--m3-btn-secondary-hi:${craft.secondaryHi};` +
+    `--m3-btn-secondary-lip:${craft.secondaryLip};`
+  );
+}
+
 /**
  * 将主题包编译为包裹在 `@layer tokens` 内的完整 CSS 文本。
  *
  * 同时输出浅色（默认）与深色选择器块，首帧只需切换 `<html data-theme-variant>` 即可原生零闪烁生效。
  */
 export function compileThemeCss(theme: Md3eThemePackage): string {
-  const { shape, state, elevation, typography, layout, motion } = theme;
+  const { shape, state, elevation, typography, layout, motion, craft } = theme;
   const presets = motion.presets;
   const scale = motion.standardDurationScale;
 
@@ -542,6 +882,11 @@ export function compileThemeCss(theme: Md3eThemePackage): string {
     `--m3-font-mono:${typography.mono};` +
     `--m3-weight-display:${typography.displayWeight};` +
     `--m3-weight-label:${typography.labelWeight};` +
+    `--m3-border-width:${craft.borderWidth};` +
+    `--m3-btn-lip:${craft.buttonLip};` +
+    `--m3-card-lip:${craft.cardLip};` +
+    `--m3-bevel-size:${craft.bevelSize};` +
+    `--m3-grid-size:${craft.gridSize};` +
     `--m3-shape-xs:${shape.xs};` +
     `--m3-shape-sm:${shape.sm};` +
     `--m3-shape-md:${shape.md};` +
@@ -571,16 +916,26 @@ export function compileThemeCss(theme: Md3eThemePackage): string {
     `--m3-motion-effect-slow:${presets.effectSlow.easing};` +
     `--m3-motion-effect-slow-duration:${presets.effectSlow.duration}ms;`;
 
+  const pixelGridBg =
+    `linear-gradient(to right, color-mix(in srgb, var(--m3-on-background) 4%, transparent) 1px, transparent 1px),` +
+    `linear-gradient(to bottom, color-mix(in srgb, var(--m3-on-background) 4%, transparent) 1px, transparent 1px)`;
+
+  const lightAtmosphere =
+    craft.surfaceStyle === "pixel" ? pixelGridBg : "none";
+
   const darkAtmosphere =
-    elevation.darkAtmospherePercent > 0
-      ? `radial-gradient(ellipse 70% 45% at 62% 44%, color-mix(in srgb, var(--m3-primary) ${elevation.darkAtmospherePercent}%, transparent), transparent 72%)`
-      : "none";
+    craft.surfaceStyle === "pixel"
+      ? pixelGridBg
+      : elevation.darkAtmospherePercent > 0
+        ? `radial-gradient(ellipse 70% 45% at 62% 44%, color-mix(in srgb, var(--m3-primary) ${elevation.darkAtmospherePercent}%, transparent), transparent 72%)`
+        : "none";
 
   const rootAndLightBlock =
     `:root,[data-theme-variant="light"]{` +
     `${sharedVars}` +
     `${serializeColorVars(theme.palette.light)}` +
-    `--m3-atmosphere-bg:none;` +
+    `${serializeCraftColorVars(craft.light)}` +
+    `--m3-atmosphere-bg:${lightAtmosphere};` +
     `font-family:var(--app-font);` +
     `font-size:var(--app-body-size);` +
     `}`;
@@ -588,6 +943,7 @@ export function compileThemeCss(theme: Md3eThemePackage): string {
   const darkBlock =
     `[data-theme-variant="dark"]{` +
     `${serializeColorVars(theme.palette.dark)}` +
+    `${serializeCraftColorVars(craft.dark)}` +
     `--m3-atmosphere-bg:${darkAtmosphere};` +
     `}`;
 
@@ -626,6 +982,23 @@ export const ALL_DECLARED_CSS_VARS: ReadonlySet<string> = new Set([
   "--m3-font-mono",
   "--m3-weight-display",
   "--m3-weight-label",
+  "--m3-border-width",
+  "--m3-btn-lip",
+  "--m3-card-lip",
+  "--m3-bevel-size",
+  "--m3-grid-size",
+  "--m3-pixel-frame",
+  "--m3-card-border",
+  "--m3-card-shadow-color",
+  "--m3-slot-border",
+  "--m3-btn-primary-bg",
+  "--m3-btn-primary-fg",
+  "--m3-btn-primary-hi",
+  "--m3-btn-primary-lip",
+  "--m3-btn-secondary-bg",
+  "--m3-btn-secondary-fg",
+  "--m3-btn-secondary-hi",
+  "--m3-btn-secondary-lip",
   "--m3-shape-xs",
   "--m3-shape-sm",
   "--m3-shape-md",

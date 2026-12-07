@@ -4,8 +4,8 @@ import type { Settings, SiteContent, Layout } from "./models";
 export const MISSING_TEXT_FALLBACK = "获取失败";
 
 export const defaultSettings: Settings = {
-  activeTheme: "emerald",
-  activeVariant: "dark",
+  activeTheme: "ore-emerald",
+  activeVariant: "light",
   source: "fixture",
   scenario: "java",
   pollSeconds: 15,

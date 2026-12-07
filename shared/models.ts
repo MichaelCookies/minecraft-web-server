@@ -23,7 +23,7 @@ export type Snapshot = z.infer<typeof snapshotSchema>;
 export type ServerId = z.infer<typeof serverIdSchema>;
 export const settingsSchema = z
   .object({
-    activeTheme: z.string().min(1).max(40).default("emerald"),
+    activeTheme: z.string().min(1).max(40).default("ore-emerald"),
     activeVariant: z.enum(["dark", "light"]),
     source: z.enum(["live", "fixture"]),
     scenario: z.enum(["java", "bedrock", "switching", "stale", "error"]),

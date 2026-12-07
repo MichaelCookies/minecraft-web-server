@@ -28,6 +28,12 @@ const modeOptions: {
   },
 ];
 
+const activePackLabel = computed(
+  () =>
+    theme.packs.find((pack) => pack.id === theme.activePackId.value)?.name ??
+    "麦块像素",
+);
+
 const modeLabel = computed(() => {
   if (theme.personalPreference.value === "light") return "浅色";
   if (theme.personalPreference.value === "dark") return "深色";
@@ -46,9 +52,12 @@ const isDefaultAppearance = computed(
     <div class="section-title">
       <div>
         <h1>我的外观设置</h1>
-        <p>选择色彩模式与主题风格，点击后立即生效。</p>
+        <p>先选择主题包，再设置主题配色与色彩模式，点击后立即生效。</p>
       </div>
       <div class="nav-links">
+        <span class="md3e-badge md3e-badge--tone-neutral">
+          {{ activePackLabel }}
+        </span>
         <span class="md3e-badge md3e-badge--tone-secondary">
           {{ theme.activeTheme.value.name }}
         </span>
@@ -68,6 +77,84 @@ const isDefaultAppearance = computed(
       class="md3e-card md3e-card--elevation-base md3e-card--shape-xl workbench-body"
     >
       <div>
+        <h2>主题包</h2>
+        <p class="appearance-lead">
+          在麦块像素与现代质感之间切换，自动保留对应色系偏好。
+        </p>
+        <div class="appearance-options">
+          <button
+            v-for="pack in theme.packs"
+            :key="pack.id"
+            type="button"
+            class="md3e-card md3e-card--shape-xl md3e-card--interactive appearance-option"
+            :class="
+              theme.activePackId.value === pack.id
+                ? 'md3e-card--selected'
+                : 'md3e-card--elevation-low'
+            "
+            :aria-pressed="theme.activePackId.value === pack.id"
+            @click="theme.setPack(pack.id)"
+          >
+            <div class="card-heading">
+              <h3>{{ pack.name }}</h3>
+              <AppIcon
+                v-if="theme.activePackId.value === pack.id"
+                :path="mdiCheck"
+                :size="20"
+              />
+            </div>
+            <p>{{ pack.description }}</p>
+          </button>
+        </div>
+      </div>
+
+      <div class="appearance-section-gap">
+        <h2>主题配色</h2>
+        <p class="appearance-lead">当前主题包内置的三套高对比配色方案。</p>
+        <div class="appearance-grid-3">
+          <button
+            v-for="pkg in theme.packThemes.value"
+            :key="pkg.id"
+            type="button"
+            class="md3e-card md3e-card--shape-xl md3e-card--interactive appearance-option"
+            :class="
+              theme.activeThemeId.value === pkg.id
+                ? 'md3e-card--selected'
+                : 'md3e-card--elevation-low'
+            "
+            :aria-pressed="theme.activeThemeId.value === pkg.id"
+            @click="theme.setTheme(pkg.id)"
+          >
+            <div class="card-heading">
+              <div class="theme-title-group">
+                <span class="theme-swatch-group" aria-hidden="true">
+                  <span
+                    v-for="(swatch, idx) in pkg.preview[
+                      theme.resolvedVariant.value
+                    ]"
+                    :key="idx"
+                    class="theme-swatch-dot"
+                    :class="{
+                      'theme-swatch-dot--pixel':
+                        pkg.craft.surfaceStyle === 'pixel',
+                    }"
+                    :style="{ backgroundColor: swatch }"
+                  />
+                </span>
+                <h3>{{ pkg.name }}</h3>
+              </div>
+              <AppIcon
+                v-if="theme.activeThemeId.value === pkg.id"
+                :path="mdiCheck"
+                :size="20"
+              />
+            </div>
+            <p>{{ pkg.description }}</p>
+          </button>
+        </div>
+      </div>
+
+      <div class="appearance-section-gap">
         <h2>色彩模式</h2>
         <p class="appearance-lead">支持自动跟随系统、浅色或深色。</p>
         <div class="appearance-grid-3">
@@ -93,48 +180,6 @@ const isDefaultAppearance = computed(
               />
             </div>
             <p>{{ item.description }}</p>
-          </button>
-        </div>
-      </div>
-
-      <div class="appearance-section-gap">
-        <h2>主题风格</h2>
-        <p class="appearance-lead">基于 HCT 色彩空间生成的内置主题包。</p>
-        <div class="appearance-grid-3">
-          <button
-            v-for="pkg in theme.themes"
-            :key="pkg.id"
-            type="button"
-            class="md3e-card md3e-card--shape-xl md3e-card--interactive appearance-option"
-            :class="
-              theme.activeThemeId.value === pkg.id
-                ? 'md3e-card--selected'
-                : 'md3e-card--elevation-low'
-            "
-            :aria-pressed="theme.activeThemeId.value === pkg.id"
-            @click="theme.setTheme(pkg.id)"
-          >
-            <div class="card-heading">
-              <div class="theme-title-group">
-                <span class="theme-swatch-group" aria-hidden="true">
-                  <span
-                    v-for="(swatch, idx) in pkg.preview[
-                      theme.resolvedVariant.value
-                    ]"
-                    :key="idx"
-                    class="theme-swatch-dot"
-                    :style="{ backgroundColor: swatch }"
-                  />
-                </span>
-                <h3>{{ pkg.name }}</h3>
-              </div>
-              <AppIcon
-                v-if="theme.activeThemeId.value === pkg.id"
-                :path="mdiCheck"
-                :size="20"
-              />
-            </div>
-            <p>{{ pkg.description }}</p>
           </button>
         </div>
       </div>

@@ -94,7 +94,7 @@
   .server-legend-swatch {
     width: 12px;
     height: 4px;
-    border-radius: 2px;
+    border-radius: var(--m3-shape-xs);
   }
   .server-legend-swatch--players {
     background-color: var(--m3-primary);

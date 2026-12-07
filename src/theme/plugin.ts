@@ -12,10 +12,15 @@ import {
 import {
   DEFAULT_THEME_ID,
   builtinThemeMap,
+  builtinThemePacks,
   builtinThemes,
   defaultTheme,
+  resolveCounterpartThemeId,
   resolveThemePackage,
+  themesForPack,
   type Md3eThemePackage,
+  type ThemePackMeta,
+  type ThemeSurfaceStyle,
 } from "../../shared/builtins";
 import { compileThemeCss } from "../../shared/theme";
 
@@ -28,7 +33,10 @@ export const SITE_THEME_CACHE_KEY = "micky-game-world.site-theme";
 const STYLE_ELEMENT_ID = "md3e-theme-tokens";
 
 export interface Md3eThemeRuntime {
+  readonly packs: readonly ThemePackMeta[];
   readonly themes: readonly Md3eThemePackage[];
+  readonly activePackId: ComputedRef<ThemeSurfaceStyle>;
+  readonly packThemes: ComputedRef<readonly Md3eThemePackage[]>;
   readonly personalPreference: Readonly<Ref<ThemePreference>>;
   readonly personalThemeId: Readonly<Ref<string | null>>;
   readonly siteThemeId: Readonly<Ref<string>>;
@@ -36,6 +44,7 @@ export interface Md3eThemeRuntime {
   readonly activeTheme: ComputedRef<Md3eThemePackage>;
   readonly resolvedVariant: ComputedRef<ThemeVariant>;
   setPreference(preference: ThemePreference): void;
+  setPack(packId: ThemeSurfaceStyle): void;
   setTheme(themeId: string | null): void;
   syncSiteDefaults(defaults: {
     activeTheme?: string;
@@ -102,6 +111,12 @@ export function createMd3eTheme(): Md3eThemeRuntime {
     resolveThemePackage(personalThemeId.value || siteThemeId.value),
   );
   const activeThemeId = computed(() => activeTheme.value.id);
+  const activePackId = computed<ThemeSurfaceStyle>(
+    () => activeTheme.value.craft.surfaceStyle,
+  );
+  const packThemes = computed<readonly Md3eThemePackage[]>(() =>
+    themesForPack(activePackId.value),
+  );
 
   const resolvedVariant = computed<ThemeVariant>(() =>
     personalPreference.value === "light" || personalPreference.value === "dark"
@@ -124,6 +139,7 @@ export function createMd3eTheme(): Md3eThemeRuntime {
     const root = document.documentElement;
     root.dataset.themeId = theme.id;
     root.dataset.themeVariant = variant;
+    root.dataset.surfaceStyle = theme.craft.surfaceStyle;
     if (!root.dataset.md3eScheme) {
       root.dataset.md3eScheme = "expressive";
     }
@@ -164,6 +180,11 @@ export function createMd3eTheme(): Md3eThemeRuntime {
     }
   }
 
+  function setPack(packId: ThemeSurfaceStyle) {
+    if (packId !== "md3e" && packId !== "pixel") return;
+    setTheme(resolveCounterpartThemeId(activeThemeId.value, packId));
+  }
+
   function setTheme(themeId: string | null) {
     if (themeId !== null && !builtinThemeMap.has(themeId)) return;
     personalThemeId.value = themeId;
@@ -200,7 +221,10 @@ export function createMd3eTheme(): Md3eThemeRuntime {
   }
 
   const runtime: Md3eThemeRuntime = {
+    packs: builtinThemePacks,
     themes: builtinThemes,
+    activePackId,
+    packThemes,
     personalPreference: readonly(personalPreference),
     personalThemeId: readonly(personalThemeId),
     siteThemeId: readonly(siteThemeId),
@@ -208,6 +232,7 @@ export function createMd3eTheme(): Md3eThemeRuntime {
     activeTheme,
     resolvedVariant,
     setPreference,
+    setPack,
     setTheme,
     syncSiteDefaults,
     resetPersonalAppearance,

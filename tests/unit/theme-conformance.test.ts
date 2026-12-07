@@ -3,10 +3,17 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 import * as csstree from "css-tree";
-import { builtinThemes } from "../../shared/builtins";
+import {
+  DEFAULT_THEME_ID,
+  builtinThemePacks,
+  builtinThemes,
+  resolveCounterpartThemeId,
+  themesForPack,
+} from "../../shared/builtins";
 import {
   ALL_DECLARED_CSS_VARS,
   MD3_COLOR_ROLE_KEYS,
+  THEME_CRAFT_COLOR_KEYS,
   compileThemeCss,
   hctToneOfHex,
 } from "../../shared/theme";
@@ -77,7 +84,60 @@ test("every built-in theme package fulfills the 45-role MD3 contract and HCT con
         bgContrast >= 60,
         `${pkg.id}.${mode} background/on-background HCT tone delta (${bgContrast.toFixed(1)}) must be >= 60`,
       );
+
+      for (const craftKey of THEME_CRAFT_COLOR_KEYS) {
+        assert.match(
+          pkg.craft[mode][craftKey],
+          hexPattern,
+          `${pkg.id}.craft.${mode}.${craftKey} must be a 6-digit hex color, got "${pkg.craft[mode][craftKey]}"`,
+        );
+      }
     }
+  }
+});
+
+test("pixel and md3e theme packs form symmetric 3+3 pairs with MC pixel default", () => {
+  assert.equal(DEFAULT_THEME_ID, "ore-emerald");
+  assert.deepEqual(
+    builtinThemePacks.map((pack) => pack.id),
+    ["pixel", "md3e"],
+  );
+  assert.deepEqual(
+    builtinThemePacks.map((pack) => pack.name),
+    ["麦块像素", "现代质感"],
+  );
+
+  const pixelThemes = themesForPack("pixel");
+  const md3eThemes = themesForPack("md3e");
+  assert.equal(pixelThemes.length, 3);
+  assert.equal(md3eThemes.length, 3);
+
+  for (const pkg of pixelThemes) {
+    assert.equal(pkg.craft.borderWidth, "2px");
+    assert.equal(pkg.craft.buttonLip, "2px");
+    assert.equal(pkg.craft.cardLip, "3px");
+  }
+
+  for (const pixelTheme of pixelThemes) {
+    const md3eCounterpart = resolveCounterpartThemeId(pixelTheme.id, "md3e");
+    const backToPixel = resolveCounterpartThemeId(md3eCounterpart, "pixel");
+    assert.equal(
+      backToPixel,
+      pixelTheme.id,
+      `Symmetric pack mapping failed for ${pixelTheme.id} -> ${md3eCounterpart} -> ${backToPixel}`,
+    );
+  }
+
+  const oreEmerald = pixelThemes.find((item) => item.id === "ore-emerald");
+  assert.ok(oreEmerald, "expected ore-emerald theme package");
+  for (const mode of ["light", "dark"] as const) {
+    const hex = oreEmerald.palette[mode]["secondary-container"];
+    const green = Number.parseInt(hex.slice(3, 5), 16);
+    const blue = Number.parseInt(hex.slice(5, 7), 16);
+    assert.ok(
+      green > blue,
+      `ore-emerald.${mode}.secondary-container (${hex}) must lean green rather than blue`,
+    );
   }
 });
 
