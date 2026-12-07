@@ -17,9 +17,6 @@ const paragraphs = computed(() =>
   <article class="article-reader terms-reader">
     <header class="article-reader-header terms-header">
       <h1 class="article-reader-title md3e-emphasis-display">关于我们</h1>
-      <div class="article-reader-meta">
-        <span>{{ world.t("site.title") }}</span>
-      </div>
     </header>
 
     <div

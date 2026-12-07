@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
-import { mdiAlertOutline, mdiArrowDown, mdiArrowUp } from "@mdi/js";
 import type { Layout, Notice, Settings } from "../../../shared/models";
-import { api } from "../../lib/api";
+import { api, toUserMessage } from "../../lib/api";
 import { useWorkspace } from "../../stores/workspace";
 import AppIcon from "../AppIcon.vue";
 import AppSelect, { type SelectOption } from "../AppSelect.vue";
@@ -71,7 +70,7 @@ async function dismissNotice(key: string) {
     notices.value = notices.value.filter((item) => item.key !== key);
   } catch (error: unknown) {
     emit("notify", {
-      text: error instanceof Error ? error.message : String(error),
+      text: toUserMessage(error, "确认系统提醒失败，请稍后重试"),
       kind: "error",
     });
   }
@@ -145,7 +144,7 @@ async function saveLayout() {
     emit("notify", { text: "首页区块排列与显隐已保存", kind: "success" });
   } catch (error: unknown) {
     emit("notify", {
-      text: error instanceof Error ? error.message : String(error),
+      text: toUserMessage(error, "保存首页区块结构失败，请稍后重试"),
       kind: "error",
     });
   }
@@ -159,7 +158,7 @@ async function saveRuntimeSettings() {
     emit("notify", { text: "运行状态源与采样设置已保存", kind: "success" });
   } catch (error: unknown) {
     emit("notify", {
-      text: error instanceof Error ? error.message : String(error),
+      text: toUserMessage(error, "保存运行设置失败，请稍后重试"),
       kind: "error",
     });
   }
@@ -218,7 +217,7 @@ defineExpose({ reload });
               :disabled="index === 0"
               @click="moveSection(index, -1)"
             >
-              <AppIcon :path="mdiArrowUp" :size="18" />
+              <AppIcon name="arrow-up" :size="18" />
             </button>
             <button
               type="button"
@@ -227,7 +226,7 @@ defineExpose({ reload });
               :disabled="index === layoutDraft.sections.length - 1"
               @click="moveSection(index, 1)"
             >
-              <AppIcon :path="mdiArrowDown" :size="18" />
+              <AppIcon name="arrow-down" :size="18" />
             </button>
           </div>
         </div>
@@ -262,7 +261,7 @@ defineExpose({ reload });
     >
       <div class="md3e-alert-main">
         <span class="md3e-alert-icon">
-          <AppIcon :path="mdiAlertOutline" :size="20" />
+          <AppIcon name="alert" :size="20" />
         </span>
         <div class="md3e-alert-body">
           {{ item.message }}（本轮连续记录 {{ item.count }} 次，最近一次：{{

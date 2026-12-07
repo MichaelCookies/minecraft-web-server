@@ -8,18 +8,10 @@ import {
   watch,
 } from "vue";
 import { useRoute } from "vue-router";
-import {
-  mdiAlertOutline,
-  mdiArrowLeft,
-  mdiArrowUp,
-  mdiCheck,
-  mdiFormatListBulleted,
-  mdiLinkVariant,
-} from "@mdi/js";
 import type { ArticleDetail } from "../../shared/articles";
 import AppIcon from "../components/AppIcon.vue";
 import MotionTransition from "../motion/MotionTransition.vue";
-import { ApiError } from "../lib/api";
+import { ApiError, toUserMessage } from "../lib/api";
 import { fetchArticleBySlug } from "../lib/articles";
 import { onArticlesChange } from "../lib/connection";
 import { useWorkspace } from "../stores/workspace";
@@ -182,7 +174,7 @@ async function loadArticle(options: { silent?: boolean } = {}) {
       article.value = null;
       notFound.value = true;
     } else {
-      error.value = err instanceof Error ? err.message : String(err);
+      error.value = toUserMessage(err, "读取文章失败，请稍后重试");
     }
   } finally {
     if (!controller.signal.aborted) {
@@ -288,7 +280,7 @@ onBeforeUnmount(() => {
         <p class="empty-hint">该文章可能已下线或链接有误。</p>
         <div class="action-row">
           <RouterLink to="/articles" class="md3e-btn md3e-btn--tonal">
-            <AppIcon :path="mdiArrowLeft" :size="18" />
+            <AppIcon name="arrow-left" :size="18" />
             返回文章列表
           </RouterLink>
         </div>
@@ -302,7 +294,7 @@ onBeforeUnmount(() => {
     >
       <div class="md3e-alert-main">
         <span class="md3e-alert-icon">
-          <AppIcon :path="mdiAlertOutline" :size="20" />
+          <AppIcon name="alert" :size="20" />
         </span>
         <div class="md3e-alert-body">{{ error }}</div>
       </div>
@@ -326,7 +318,7 @@ onBeforeUnmount(() => {
           to="/articles"
           class="md3e-btn md3e-btn--text md3e-btn--sm article-reader-back"
         >
-          <AppIcon :path="mdiArrowLeft" :size="18" />
+          <AppIcon name="arrow-left" :size="18" />
           返回文章
         </RouterLink>
         <h1 class="article-reader-title">{{ article.title }}</h1>
@@ -401,7 +393,7 @@ onBeforeUnmount(() => {
             :aria-expanded="tocOpen"
             @click="tocOpen = !tocOpen"
           >
-            <AppIcon :path="mdiFormatListBulleted" :size="18" />
+            <AppIcon name="list" :size="18" />
             目录
           </button>
           <button
@@ -410,7 +402,7 @@ onBeforeUnmount(() => {
             @click="copyArticleLink"
           >
             <AppIcon
-              :path="linkCopied ? mdiCheck : mdiLinkVariant"
+              :name="linkCopied ? 'check' : 'link'"
               :size="18"
             />
             {{ linkCopied ? "已复制" : "复制链接" }}
@@ -421,7 +413,7 @@ onBeforeUnmount(() => {
             aria-label="回到顶部"
             @click="scrollToTop"
           >
-            <AppIcon :path="mdiArrowUp" :size="18" />
+            <AppIcon name="arrow-up" :size="18" />
             顶部
           </button>
         </div>

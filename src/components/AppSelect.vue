@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
-import { mdiCheck, mdiChevronDown } from "@mdi/js";
 import MotionTransition from "../motion/MotionTransition.vue";
 import AppIcon from "./AppIcon.vue";
 
@@ -155,7 +154,7 @@ onBeforeUnmount(() => {
           </span>
         </span>
         <AppIcon
-          :path="mdiChevronDown"
+          name="chevron-down"
           :size="20"
           class="md3e-select-chevron"
           :class="{ 'is-open': open }"
@@ -207,7 +206,7 @@ onBeforeUnmount(() => {
             </div>
             <AppIcon
               v-if="option.value === modelValue"
-              :path="mdiCheck"
+              name="check"
               :size="18"
               class="md3e-select-check"
             />

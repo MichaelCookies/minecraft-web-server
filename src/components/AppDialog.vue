@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { mdiClose } from "@mdi/js";
 import AppIcon from "./AppIcon.vue";
 
 const props = withDefaults(
@@ -96,7 +95,7 @@ onBeforeUnmount(() => {
           aria-label="关闭对话框"
           @click="requestClose"
         >
-          <AppIcon :path="mdiClose" :size="20" />
+          <AppIcon name="close" :size="20" />
         </button>
       </header>
       <div class="md3e-dialog-body">

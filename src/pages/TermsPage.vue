@@ -130,7 +130,7 @@ const effectiveAt = computed(() => {
         服务与隐私说明
       </h1>
       <div class="article-reader-meta terms-meta">
-        <span>适用范围：{{ world.t("site.title") }}网页端与联机游戏服</span>
+        <span>适用范围：网页端与联机游戏服</span>
         <time
           class="md3e-tabular"
           :datetime="isoDatePattern.test(updatedAt) ? updatedAt : undefined"

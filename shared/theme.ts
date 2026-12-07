@@ -20,6 +20,9 @@ export type MotionPresetName =
 /** 主题表面工艺风格（现代流体 MD3E 或 MC 像素硬边）。 */
 export type ThemeSurfaceStyle = "md3e" | "pixel";
 
+/** 主题关联的独立图标库标识。 */
+export type ThemeIconPackId = "pixel" | "modern";
+
 /** 跨主题包一一对应的色彩家族键。 */
 export type ThemeColorFamily = "emerald" | "lapis" | "copper";
 
@@ -42,6 +45,7 @@ export interface ThemeCraftModeColors {
 /** 主题表面工艺尺度与双模态工艺配色契约。 */
 export interface ThemeCraftTokens {
   surfaceStyle: ThemeSurfaceStyle;
+  iconPack: ThemeIconPackId;
   borderWidth: string;
   buttonLip: string;
   cardLip: string;
@@ -72,6 +76,7 @@ export type ThemeCraftColorKey = (typeof THEME_CRAFT_COLOR_KEYS)[number];
 /** 可局部覆写的主题工艺规约。 */
 export interface ThemeCraftSpec {
   surfaceStyle?: ThemeSurfaceStyle;
+  iconPack?: ThemeIconPackId;
   borderWidth?: string;
   buttonLip?: string;
   cardLip?: string;
@@ -490,6 +495,7 @@ export const PIXEL_SURFACE_DARK_OVERRIDES: Partial<Md3ColorRoles> = {
 
 export const PIXEL_CRAFT_BASE = {
   surfaceStyle: "pixel" as const,
+  iconPack: "pixel" as const,
   borderWidth: "2px",
   buttonLip: "2px",
   cardLip: "3px",
@@ -735,6 +741,7 @@ export function defineMd3eTheme(spec: Md3eThemeSeedSpec): Md3eThemePackage {
   };
   const craft: ThemeCraftTokens = {
     surfaceStyle: spec.craft?.surfaceStyle ?? "md3e",
+    iconPack: spec.craft?.iconPack ?? "modern",
     borderWidth: spec.craft?.borderWidth ?? "1px",
     buttonLip: spec.craft?.buttonLip ?? "0px",
     cardLip: spec.craft?.cardLip ?? "0px",

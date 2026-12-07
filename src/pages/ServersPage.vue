@@ -1,11 +1,5 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
-import {
-  mdiCheck,
-  mdiChevronDown,
-  mdiContentCopy,
-  mdiOpenInNew,
-} from "@mdi/js";
 import type { RuntimeHistoryPoint } from "../../shared/admin";
 import type { PackEntry, PackVersion } from "../../shared/packs";
 import type { ServerViewModel } from "../../shared/server-view";
@@ -258,10 +252,10 @@ function formatTimeLabel(iso: string | undefined): string {
                   splitAddress(server.address).host
                 }}</code>
                 <AppIcon
-                  :path="
+                  :name="
                     copiedKey === `${server.id}-host`
-                      ? mdiCheck
-                      : mdiContentCopy
+                      ? 'check'
+                      : 'copy'
                   "
                   :size="16"
                 />
@@ -282,10 +276,10 @@ function formatTimeLabel(iso: string | undefined): string {
                   splitAddress(server.address).port
                 }}</code>
                 <AppIcon
-                  :path="
+                  :name="
                     copiedKey === `${server.id}-port`
-                      ? mdiCheck
-                      : mdiContentCopy
+                      ? 'check'
+                      : 'copy'
                   "
                   :size="16"
                 />
@@ -484,7 +478,7 @@ function formatTimeLabel(iso: string | undefined): string {
                   )
                 "
               >
-                <AppIcon :path="mdiOpenInNew" :size="16" />
+                <AppIcon name="external" :size="16" />
                 {{
                   copiedKey === "launcher-code"
                     ? `已复制提取码 ${launcher.accessCode}`
@@ -560,7 +554,7 @@ function formatTimeLabel(iso: string | undefined): string {
                   )
                 "
               >
-                <AppIcon :path="mdiOpenInNew" :size="16" />
+                <AppIcon name="external" :size="16" />
                 {{
                   copiedKey === `pack-${pack.id}`
                     ? `已复制提取码 ${latestVersion(pack)!.accessCode}`
@@ -586,7 +580,7 @@ function formatTimeLabel(iso: string | undefined): string {
                 版本历史与文件校验信息（共 {{ pack.versions.length }} 个版本）
               </span>
               <AppIcon
-                :path="mdiChevronDown"
+                name="chevron-down"
                 :size="20"
                 class="md3e-disclosure-chevron"
               />

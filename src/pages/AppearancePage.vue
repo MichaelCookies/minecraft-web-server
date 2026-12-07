@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { mdiCheck } from "@mdi/js";
 import AppIcon from "../components/AppIcon.vue";
 import { useTheme, type ThemePreference } from "../theme/plugin";
 
@@ -99,7 +98,7 @@ const isDefaultAppearance = computed(
               <h3>{{ pack.name }}</h3>
               <AppIcon
                 v-if="theme.activePackId.value === pack.id"
-                :path="mdiCheck"
+                name="check"
                 :size="20"
               />
             </div>
@@ -145,7 +144,7 @@ const isDefaultAppearance = computed(
               </div>
               <AppIcon
                 v-if="theme.activeThemeId.value === pkg.id"
-                :path="mdiCheck"
+                name="check"
                 :size="20"
               />
             </div>
@@ -175,7 +174,7 @@ const isDefaultAppearance = computed(
               <h3>{{ item.title }}</h3>
               <AppIcon
                 v-if="theme.personalPreference.value === item.value"
-                :path="mdiCheck"
+                name="check"
                 :size="20"
               />
             </div>

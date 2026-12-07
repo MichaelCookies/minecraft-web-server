@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { mdiAlertOutline } from "@mdi/js";
 import type { ArticleSummary } from "../../shared/articles";
 import AppIcon from "../components/AppIcon.vue";
 import { fetchArticles } from "../lib/articles";
+import { toUserMessage } from "../lib/api";
 import { onArticlesChange } from "../lib/connection";
 import { useAuth } from "../stores/auth";
 
@@ -51,7 +51,7 @@ async function loadList(options: { silent?: boolean } = {}) {
     tags.value = data.tags;
   } catch (err: unknown) {
     if (controller.signal.aborted) return;
-    error.value = err instanceof Error ? err.message : String(err);
+    error.value = toUserMessage(err, "读取文章列表失败，请稍后重试");
   } finally {
     if (!controller.signal.aborted) {
       loading.value = false;
@@ -133,7 +133,7 @@ onBeforeUnmount(() => {
     >
       <div class="md3e-alert-main">
         <span class="md3e-alert-icon">
-          <AppIcon :path="mdiAlertOutline" :size="20" />
+          <AppIcon name="alert" :size="20" />
         </span>
         <div class="md3e-alert-body">{{ error }}</div>
       </div>

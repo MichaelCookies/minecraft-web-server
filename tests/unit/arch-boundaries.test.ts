@@ -217,3 +217,29 @@ test("server persistence layer never imports markdown rendering pipeline", async
     `Persistence-to-renderer coupling detected:\n${violations.join("\n")}`,
   );
 });
+
+test("only src/icons/modern.ts imports @mdi/js across the entire codebase", async () => {
+  const files = [
+    ...(await collectFiles(path.join(root, "src"), [".ts", ".vue"])),
+    ...(await collectFiles(path.join(root, "shared"), [".ts"])),
+    ...(await collectFiles(path.join(root, "server"), [".ts"])),
+  ];
+  const violations: string[] = [];
+
+  for (const file of files) {
+    const relative = rel(file);
+    if (relative === "src/icons/modern.ts") continue;
+    const content = await fs.readFile(file, "utf8");
+    for (const imp of extractImports(content)) {
+      if (imp.specifier === "@mdi/js" || imp.specifier.startsWith("@mdi/")) {
+        violations.push(`${relative}:${imp.line} directly imports "${imp.specifier}"`);
+      }
+    }
+  }
+
+  assert.deepEqual(
+    violations,
+    [],
+    `Components must consume AppIcon semantic names instead of @mdi/js:\n${violations.join("\n")}`,
+  );
+});

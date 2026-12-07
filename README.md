@@ -1,12 +1,12 @@
 # Minecraft Web Server
 
-面向 Minecraft 私人与社群联机服的轻量全栈站点与管理控制台。基于 **Vue 3 + 原生语义 HTML + MD3E（HCT 动态色彩算法）+ Node.js HTTP API + MySQL** 构建，零重型 UI 框架依赖，开箱支持双服（Java服 / 基岩服）状态展示、24 小时在线趋势图、网盘整合包与启动器目录协议、Markdown 技术文章以及多角色管理后台。
+面向 Minecraft 私人与社群联机服的轻量全栈站点与管理控制台。基于 **Vue 3 + 原生语义 HTML + 双主题包引擎（麦块像素 / 现代质感）+ Node.js HTTP API + MySQL** 构建，零重型 UI 框架依赖，开箱支持双服（Java服 / 基岩服）状态展示、24 小时在线趋势图、网盘整合包与启动器目录协议、Markdown 技术文章以及多角色管理后台。
 
 ## 核心特性
 
 - **开箱即用双模式状态源**：未配置远端采集地址时自动启用内置本地模拟场景（`fixture`），拉取代码后无需外部 Minecraft 服务器即可完整运行、预览与二次开发；配置 `PUBLIC_STATUS_URL` 后无缝切换实时状态采集与 24 小时环形采样趋势。
 - **服务器详情与整合包分发（`/servers` & `/api/v1/packs.json`）**：支持地址与端口拆分复制、原生 SVG 24 小时在线曲线、网盘分享链接 + 提取码一键复制，同时兼容 `Micky Launcher` 整合包目录协议与 `ETag` `304` 协商缓存。
-- **MD3E 动态主题体系**：基于 `@material/material-color-utilities` HCT 色度算法在首帧同步注入 `@layer tokens`，内置多套主题包并支持自动/浅色/深色切换。
+- **双主题包与独立语义图标库**：首帧同步注入 `@layer tokens`，内置「麦块像素」（正交硬边、立体浅键程、像素拼接剪影与 24×24 纯正交像素图标库）与「现代质感」（HCT 感知均匀色阶、同心圆角与 MDI 矢量图标库）两组 3+3 对称主题包，支持自动/浅色/深色无缝切换。
 - **技术文章与图片管理（`/articles`）**：支持 GFM 表格、服务端 `highlight.js` 双主题代码高亮、`sanitize-html` XSS 净化与 PNG/JPEG/GIF/WebP 文件头魔数校验上传。
 - **8 栏管理控制台（`/admin`）**：涵盖站点文案、公告、文章写作台、整合包网盘配置、外观、首页区块排序与采样周期、受邀账号与多主体审计时间线、受保护游戏服运维面板（默认运行于零凭据内存沙盒）。
 
@@ -85,7 +85,7 @@ docker compose --env-file deploy/.env -f deploy/compose.yaml restart web
 |---|---|
 | `shared/` | 前后端共享 Zod 数据契约、HCT 主题编译器与 API 自描述清单 |
 | `server/` | Node.js HTTP 路由、MySQL 数据仓储、Markdown 净化管线与受控运维适配层 |
-| `src/` | Vue 3 页面、原生语义组件与分层 MD3E 样式表（`src/styles/`） |
+| `src/` | Vue 3 页面、原生语义组件、双主题独立图标库（`src/icons/`）与分层样式表（`src/styles/`） |
 | `deploy/` | `Dockerfile`、`compose.yaml`、`nginx.conf` 与数据库备份脚本 |
 | `docs/reference/WEB_API.md` | 网站全量 41 个 HTTP 接口速查表（与 `GET /api/describe` 1:1 同步校验） |
 | `docs/reference/CLOUD_CONTROL_API.md` | 可选云端游戏实例采集与内网控制通道协议说明 |

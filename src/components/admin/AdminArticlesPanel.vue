@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { mdiImagePlus, mdiPlus, mdiTrashCanOutline } from "@mdi/js";
 import type { ArticleSummary } from "../../../shared/articles";
 import AppDialog from "../AppDialog.vue";
 import AppIcon from "../AppIcon.vue";
@@ -13,6 +12,7 @@ import {
   updateArticle,
   uploadMediaImage,
 } from "../../lib/articles";
+import { toUserMessage } from "../../lib/api";
 
 const emit = defineEmits<{
   notify: [payload: { text: string; kind: "success" | "error" }];
@@ -109,7 +109,7 @@ function schedulePreview() {
       .catch((error: unknown) => {
         if (!controller.signal.aborted) {
           emit("notify", {
-            text: error instanceof Error ? error.message : String(error),
+            text: toUserMessage(error, "渲染预览失败，请稍后重试"),
             kind: "error",
           });
         }
@@ -153,7 +153,7 @@ async function reload() {
   } catch (error: unknown) {
     if (!controller.signal.aborted) {
       emit("notify", {
-        text: error instanceof Error ? error.message : String(error),
+        text: toUserMessage(error, "读取文章列表失败，请稍后重试"),
         kind: "error",
       });
     }
@@ -205,7 +205,7 @@ async function selectArticle(summary: ArticleSummary) {
   } catch (error: unknown) {
     if (!controller.signal.aborted) {
       emit("notify", {
-        text: error instanceof Error ? error.message : String(error),
+        text: toUserMessage(error, "读取文章内容失败，请稍后重试"),
         kind: "error",
       });
     }
@@ -253,7 +253,7 @@ async function saveArticle() {
     emit("notify", { text: "文章已保存", kind: "success" });
   } catch (error: unknown) {
     emit("notify", {
-      text: error instanceof Error ? error.message : String(error),
+      text: toUserMessage(error, "保存文章失败，请稍后重试"),
       kind: "error",
     });
   } finally {
@@ -273,7 +273,7 @@ async function confirmDeleteArticle() {
   } catch (error: unknown) {
     deleteDialogOpen.value = false;
     emit("notify", {
-      text: error instanceof Error ? error.message : String(error),
+      text: toUserMessage(error, "删除文章失败，请稍后重试"),
       kind: "error",
     });
   } finally {
@@ -304,7 +304,7 @@ async function uploadAndInsertImage(file: Blob | File) {
     await insertMarkdownAtCursor(`![](${uploaded.url})`);
   } catch (error: unknown) {
     emit("notify", {
-      text: error instanceof Error ? error.message : String(error),
+      text: toUserMessage(error, "上传图片失败，请稍后重试"),
       kind: "error",
     });
   } finally {
@@ -363,7 +363,7 @@ defineExpose({ reload });
           class="md3e-btn md3e-btn--tonal md3e-btn--block"
           @click="startNewArticle"
         >
-          <AppIcon :path="mdiPlus" :size="18" />
+          <AppIcon name="plus" :size="18" />
           新建文章
         </button>
 
@@ -517,7 +517,7 @@ defineExpose({ reload });
               :disabled="uploadingImage"
               @click="triggerImagePicker"
             >
-              <AppIcon :path="mdiImagePlus" :size="18" />
+              <AppIcon name="image-plus" :size="18" />
               {{ uploadingImage ? "正在上传..." : "插入图片" }}
             </button>
             <span v-if="previewLoading" class="articles-upload-status">
@@ -584,7 +584,7 @@ defineExpose({ reload });
             :disabled="articleDeleting"
             @click="deleteDialogOpen = true"
           >
-            <AppIcon :path="mdiTrashCanOutline" :size="18" />
+            <AppIcon name="delete" :size="18" />
             删除文章
           </button>
         </div>

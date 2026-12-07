@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from "vue";
-import { mdiBookOpenOutline, mdiCheck, mdiContentCopy } from "@mdi/js";
 import type { ServerViewModel } from "../../shared/server-view";
 import AppDialog from "./AppDialog.vue";
 import AppIcon from "./AppIcon.vue";
@@ -115,7 +114,7 @@ async function copy() {
           :aria-pressed="copied ? 'true' : undefined"
           @click="copy"
         >
-          <AppIcon :path="copied ? mdiCheck : mdiContentCopy" :size="18" />
+          <AppIcon :name="copied ? 'check' : 'copy'" :size="18" />
           <span class="md3e-group-btn-label">{{
             copied ? "已复制" : "复制地址"
           }}</span>
@@ -125,7 +124,7 @@ async function copy() {
           class="md3e-group-btn md3e-group-btn--variant-tonal md3e-group-btn--tone-secondary"
           @click="guide = true"
         >
-          <AppIcon :path="mdiBookOpenOutline" :size="18" />
+          <AppIcon name="book" :size="18" />
           <span class="md3e-group-btn-label">连接说明</span>
         </button>
         <template v-for="action in extraActions" :key="action.id">

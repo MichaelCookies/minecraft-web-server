@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { toUserMessage } from "../lib/api";
 import { useAuth } from "../stores/auth";
 import { useWorkspace } from "../stores/workspace";
 import AppDialog from "./AppDialog.vue";
@@ -32,7 +33,7 @@ async function changePassword() {
     await auth.changePassword(newPassword.value);
     open.value = false;
   } catch (error) {
-    auth.error = error instanceof Error ? error.message : String(error);
+    auth.error = toUserMessage(error, "修改密码失败，请稍后重试");
   } finally {
     changingPassword.value = false;
   }

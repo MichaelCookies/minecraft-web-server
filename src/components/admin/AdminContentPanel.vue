@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import { mdiClose } from "@mdi/js";
 import { defaultContent } from "../../../shared/defaults";
 import AppIcon from "../AppIcon.vue";
+import { toUserMessage } from "../../lib/api";
 import { useWorkspace } from "../../stores/workspace";
 
 const emit = defineEmits<{
@@ -140,7 +140,7 @@ async function saveStrings() {
     emit("notify", { text: "保存成功", kind: "success" });
   } catch (error: unknown) {
     emit("notify", {
-      text: error instanceof Error ? error.message : String(error),
+      text: toUserMessage(error, "保存页面文字失败，请稍后重试"),
       kind: "error",
     });
   }
@@ -168,7 +168,7 @@ defineExpose({ reload });
           aria-label="清除搜索"
           @click="search = ''"
         >
-          <AppIcon :path="mdiClose" :size="18" />
+          <AppIcon name="close" :size="18" />
         </button>
       </div>
     </label>

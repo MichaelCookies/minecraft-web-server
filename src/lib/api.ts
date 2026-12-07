@@ -11,6 +11,20 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * 提取面向终端用户的安全提示语：仅透传明确的 ApiError 业务文案，
+ * 拦截 TypeError 等运行时内部异常防止向前端页面外泄。
+ */
+export function toUserMessage(
+  error: unknown,
+  fallback = "操作未能完成，请稍后重试",
+): string {
+  if (error instanceof ApiError && error.message.trim().length > 0) {
+    return error.message;
+  }
+  return fallback;
+}
+
 /** 获取（并按需向 /api/session 申请）写操作令牌。 */
 export async function getWorkspaceToken(
   signal?: AbortSignal,
@@ -65,16 +79,29 @@ export async function request<T>(
       ? await getWorkspaceToken(options.signal, retried)
       : null;
 
-  const response = await fetch(path, {
-    method,
-    credentials: options.credentials ?? "include",
-    signal: options.signal,
-    headers: {
-      ...options.headers,
-      ...(writeToken ? { "x-workspace-token": writeToken } : {}),
-    },
-    body: options.rawBody,
-  });
+  let response: Response;
+  try {
+    response = await fetch(path, {
+      method,
+      credentials: options.credentials ?? "include",
+      signal: options.signal,
+      headers: {
+        ...options.headers,
+        ...(writeToken ? { "x-workspace-token": writeToken } : {}),
+      },
+      body: options.rawBody,
+    });
+  } catch (error: unknown) {
+    if (
+      (error instanceof DOMException && error.name === "AbortError") ||
+      (typeof error === "object" &&
+        error !== null &&
+        (error as { name?: string }).name === "AbortError")
+    ) {
+      throw error;
+    }
+    throw new ApiError("网络连接异常，请稍后重试", 0);
+  }
 
   const text = await response.text();
   let data: { error?: string; issues?: unknown; details?: unknown } | null =

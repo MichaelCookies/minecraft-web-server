@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
-import { mdiKeyVariant, mdiPlus } from "@mdi/js";
 import type {
   AccountSummary,
   AuditActorRole,
   AuditEntry,
 } from "../../../shared/admin";
-import { api } from "../../lib/api";
+import { api, toUserMessage } from "../../lib/api";
 import { useAuth } from "../../stores/auth";
 import AppDialog from "../AppDialog.vue";
 import AppIcon from "../AppIcon.vue";
@@ -244,7 +243,7 @@ async function reload() {
     }
   } catch (error: unknown) {
     emit("notify", {
-      text: error instanceof Error ? error.message : String(error),
+      text: toUserMessage(error, "读取账号列表失败，请稍后重试"),
       kind: "error",
     });
   } finally {
@@ -278,7 +277,7 @@ async function handleCreateAccount() {
     });
   } catch (error: unknown) {
     emit("notify", {
-      text: error instanceof Error ? error.message : String(error),
+      text: toUserMessage(error, "创建账号失败，请稍后重试"),
       kind: "error",
     });
   } finally {
@@ -299,7 +298,7 @@ async function toggleDisabled(account: AccountSummary) {
     });
   } catch (error: unknown) {
     emit("notify", {
-      text: error instanceof Error ? error.message : String(error),
+      text: toUserMessage(error, "更新账号状态失败，请稍后重试"),
       kind: "error",
     });
   }
@@ -319,7 +318,7 @@ async function toggleRole(account: AccountSummary) {
     });
   } catch (error: unknown) {
     emit("notify", {
-      text: error instanceof Error ? error.message : String(error),
+      text: toUserMessage(error, "调整账号角色失败，请稍后重试"),
       kind: "error",
     });
   }
@@ -352,7 +351,7 @@ async function confirmResetPassword() {
     });
   } catch (error: unknown) {
     emit("notify", {
-      text: error instanceof Error ? error.message : String(error),
+      text: toUserMessage(error, "重置密码失败，请稍后重试"),
       kind: "error",
     });
   } finally {
@@ -427,7 +426,7 @@ defineExpose({ reload });
               createPassword.length < 12
             "
           >
-            <AppIcon :path="mdiPlus" :size="18" />
+            <AppIcon name="plus" :size="18" />
             创建账号
           </button>
         </div>
@@ -486,7 +485,7 @@ defineExpose({ reload });
               class="md3e-btn md3e-btn--text md3e-btn--tone-neutral md3e-btn--sm"
               @click="openResetDialog(acc)"
             >
-              <AppIcon :path="mdiKeyVariant" :size="15" />
+              <AppIcon name="key" :size="15" />
               重置密码
             </button>
             <button

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
-import { mdiPaletteOutline } from "@mdi/js";
 import { useWorkspace } from "../stores/workspace";
 import { useViewport } from "../stores/viewport";
 import { useAuth } from "../stores/auth";
@@ -210,7 +209,7 @@ onBeforeUnmount(() => {
             :aria-expanded="openMenu === 'appearance'"
             @click="toggleMenu('appearance')"
           >
-            <AppIcon :path="mdiPaletteOutline" :size="20" />
+            <AppIcon name="palette" :size="20" />
           </button>
           <MotionTransition preset="menu">
             <div

@@ -1,0 +1,51 @@
+import {
+  mdiAlertOutline,
+  mdiArrowDown,
+  mdiArrowLeft,
+  mdiArrowUp,
+  mdiBookOpenOutline,
+  mdiCheck,
+  mdiChevronDown,
+  mdiClose,
+  mdiContentCopy,
+  mdiFormatListBulleted,
+  mdiImagePlus,
+  mdiInformationOutline,
+  mdiKeyVariant,
+  mdiLinkVariant,
+  mdiOpenInNew,
+  mdiPaletteOutline,
+  mdiPin,
+  mdiPinOffOutline,
+  mdiPlus,
+  mdiRefresh,
+  mdiTrashCanOutline,
+} from "@mdi/js";
+import type { IconPack } from "./types";
+
+const VIEW_BOX = "0 0 24 24";
+
+/** 「现代质感」主题包专用矢量图标库（全仓唯一直接对接 @mdi/js 的适配层）。 */
+export const modernIconPack: IconPack = {
+  palette: { viewBox: VIEW_BOX, path: mdiPaletteOutline },
+  check: { viewBox: VIEW_BOX, path: mdiCheck },
+  close: { viewBox: VIEW_BOX, path: mdiClose },
+  "chevron-down": { viewBox: VIEW_BOX, path: mdiChevronDown },
+  copy: { viewBox: VIEW_BOX, path: mdiContentCopy },
+  book: { viewBox: VIEW_BOX, path: mdiBookOpenOutline },
+  alert: { viewBox: VIEW_BOX, path: mdiAlertOutline },
+  info: { viewBox: VIEW_BOX, path: mdiInformationOutline },
+  refresh: { viewBox: VIEW_BOX, path: mdiRefresh },
+  plus: { viewBox: VIEW_BOX, path: mdiPlus },
+  delete: { viewBox: VIEW_BOX, path: mdiTrashCanOutline },
+  "arrow-left": { viewBox: VIEW_BOX, path: mdiArrowLeft },
+  "arrow-up": { viewBox: VIEW_BOX, path: mdiArrowUp },
+  "arrow-down": { viewBox: VIEW_BOX, path: mdiArrowDown },
+  list: { viewBox: VIEW_BOX, path: mdiFormatListBulleted },
+  link: { viewBox: VIEW_BOX, path: mdiLinkVariant },
+  external: { viewBox: VIEW_BOX, path: mdiOpenInNew },
+  key: { viewBox: VIEW_BOX, path: mdiKeyVariant },
+  "image-plus": { viewBox: VIEW_BOX, path: mdiImagePlus },
+  pin: { viewBox: VIEW_BOX, path: mdiPin },
+  "pin-off": { viewBox: VIEW_BOX, path: mdiPinOffOutline },
+};

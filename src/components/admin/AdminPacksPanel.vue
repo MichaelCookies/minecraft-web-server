@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import { mdiContentCopy, mdiDeleteOutline, mdiPlus } from "@mdi/js";
 import {
   defaultPackCatalog,
   type PackCatalogDocument,
   type PackEntry,
   type PackVersion,
 } from "../../../shared/packs";
+import { toUserMessage } from "../../lib/api";
 import { useWorkspace } from "../../stores/workspace";
 import AppIcon from "../AppIcon.vue";
 import AppSelect, { type SelectOption } from "../AppSelect.vue";
@@ -134,7 +134,7 @@ async function saveCatalog() {
     emit("notify", { text: "整合包与启动器网盘目录已保存", kind: "success" });
   } catch (error: unknown) {
     emit("notify", {
-      text: error instanceof Error ? error.message : String(error),
+      text: toUserMessage(error, "保存整合包目录失败，请稍后重试"),
       kind: "error",
     });
   }
@@ -160,7 +160,7 @@ defineExpose({ reload });
         class="md3e-btn md3e-btn--outlined md3e-btn--sm"
         @click="copyEndpointUrl"
       >
-        <AppIcon :path="mdiContentCopy" :size="16" />
+        <AppIcon name="copy" :size="16" />
         复制启动器接口地址
       </button>
     </div>
@@ -262,7 +262,7 @@ defineExpose({ reload });
         class="md3e-btn md3e-btn--tonal md3e-btn--sm"
         @click="addPack"
       >
-        <AppIcon :path="mdiPlus" :size="18" />
+        <AppIcon name="plus" :size="18" />
         新增整合包
       </button>
     </div>
@@ -280,7 +280,7 @@ defineExpose({ reload });
             class="md3e-btn md3e-btn--outlined md3e-btn--sm"
             @click="addVersion(pack)"
           >
-            <AppIcon :path="mdiPlus" :size="16" />
+            <AppIcon name="plus" :size="16" />
             添加版本
           </button>
           <button
@@ -288,7 +288,7 @@ defineExpose({ reload });
             class="md3e-btn md3e-btn--text md3e-btn--tone-error md3e-btn--sm"
             @click="removePack(pIdx)"
           >
-            <AppIcon :path="mdiDeleteOutline" :size="16" />
+            <AppIcon name="delete" :size="16" />
             移除此包
           </button>
         </div>

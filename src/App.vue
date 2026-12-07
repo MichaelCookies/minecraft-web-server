@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onBeforeUnmount, watchEffect } from "vue";
 import { useRoute } from "vue-router";
-import { mdiAlertOutline } from "@mdi/js";
 import { useWorkspace } from "./stores/workspace";
 import AppIcon from "./components/AppIcon.vue";
 import AppNavigation from "./components/AppNavigation.vue";
@@ -32,7 +31,7 @@ onBeforeUnmount(() => lease?.release());
         >
           <div class="md3e-alert-main">
             <span class="md3e-alert-icon">
-              <AppIcon :path="mdiAlertOutline" :size="20" />
+              <AppIcon name="alert" :size="20" />
             </span>
             <div class="md3e-alert-body">
               页面暂时无法读取最新数据，请稍后重试。

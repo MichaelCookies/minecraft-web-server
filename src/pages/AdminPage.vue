@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { mdiClose, mdiRefresh } from "@mdi/js";
 import AdminGate from "../components/AdminGate.vue";
 import AppIcon from "../components/AppIcon.vue";
 import AdminAccountsPanel from "../components/admin/AdminAccountsPanel.vue";
@@ -115,7 +114,7 @@ async function reloadActiveTab() {
             class="md3e-btn md3e-btn--outlined"
             @click="reloadActiveTab"
           >
-            <AppIcon :path="mdiRefresh" :size="18" />
+            <AppIcon name="refresh" :size="18" />
             重新加载
           </button>
         </div>
@@ -155,7 +154,7 @@ async function reloadActiveTab() {
               aria-label="关闭提示"
               @click="notice = null"
             >
-              <AppIcon :path="mdiClose" :size="18" />
+              <AppIcon name="close" :size="18" />
             </button>
           </div>
         </div>

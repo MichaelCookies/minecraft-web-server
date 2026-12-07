@@ -1,13 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import {
-  mdiInformationOutline,
-  mdiPin,
-  mdiPinOffOutline,
-  mdiPlus,
-  mdiRefresh,
-} from "@mdi/js";
-import {
   PROTECTED_WHITELIST_ADMIN,
   isProtectedWhitelistPlayer,
   type BackupEntry,
@@ -17,7 +10,7 @@ import {
   type OpsTarget,
   type WhitelistEntry,
 } from "../../../shared/admin";
-import { api } from "../../lib/api";
+import { api, toUserMessage } from "../../lib/api";
 import AppDialog from "../AppDialog.vue";
 import AppIcon from "../AppIcon.vue";
 
@@ -125,7 +118,7 @@ async function reload() {
     schedulePollIfActive();
   } catch (error: unknown) {
     emit("notify", {
-      text: error instanceof Error ? error.message : String(error),
+      text: toUserMessage(error, "读取运维状态失败，请稍后重试"),
       kind: "error",
     });
     return;
@@ -147,7 +140,7 @@ async function reload() {
     backups.value = bkRes.backups;
     keepLatest.value = bkRes.keepLatest;
   } catch (error: unknown) {
-    helperError.value = error instanceof Error ? error.message : String(error);
+    helperError.value = toUserMessage(error, "读取白名单或存档备份失败，请稍后重试");
   }
 }
 
@@ -164,7 +157,7 @@ async function runOperation(operation: OpsOperation, target?: OpsTarget) {
     emit("notify", { text: "运维指令已受理", kind: "success" });
   } catch (error: unknown) {
     emit("notify", {
-      text: error instanceof Error ? error.message : String(error),
+      text: toUserMessage(error, "发送运维指令失败，请稍后重试"),
       kind: "error",
     });
   } finally {
@@ -189,7 +182,7 @@ async function handleAddPlayer() {
     emit("notify", { text: `已将「${clean}」加入白名单`, kind: "success" });
   } catch (error: unknown) {
     emit("notify", {
-      text: error instanceof Error ? error.message : String(error),
+      text: toUserMessage(error, "添加白名单失败，请稍后重试"),
       kind: "error",
     });
   } finally {
@@ -218,7 +211,7 @@ async function confirmRemovePlayer() {
     emit("notify", { text: `已将「${name}」移出白名单`, kind: "success" });
   } catch (error: unknown) {
     emit("notify", {
-      text: error instanceof Error ? error.message : String(error),
+      text: toUserMessage(error, "移出白名单失败，请稍后重试"),
       kind: "error",
     });
   } finally {
@@ -254,7 +247,7 @@ async function confirmPin() {
     emit("notify", { text: "存档版本已固化保护", kind: "success" });
   } catch (error: unknown) {
     emit("notify", {
-      text: error instanceof Error ? error.message : String(error),
+      text: toUserMessage(error, "固化存档失败，请稍后重试"),
       kind: "error",
     });
   } finally {
@@ -281,7 +274,7 @@ async function handleUnpin(backup: BackupEntry) {
     emit("notify", { text: "已解除该备份的固化标签", kind: "success" });
   } catch (error: unknown) {
     emit("notify", {
-      text: error instanceof Error ? error.message : String(error),
+      text: toUserMessage(error, "解除存档固化失败，请稍后重试"),
       kind: "error",
     });
   }
@@ -308,7 +301,7 @@ defineExpose({ reload });
     >
       <div class="md3e-alert-main">
         <span class="md3e-alert-icon">
-          <AppIcon :path="mdiInformationOutline" :size="20" />
+          <AppIcon name="info" :size="20" />
         </span>
         <div class="md3e-alert-body">
           当前处于<strong>本地内存模拟沙盒</strong>：所有切服、白名单与备份固化操作均在进程内存中演练，不持有云端密钥，也不会影响线上运行中的游戏服。
@@ -403,7 +396,7 @@ defineExpose({ reload });
           class="md3e-btn md3e-btn--text"
           @click="runOperation('refresh-status')"
         >
-          <AppIcon :path="mdiRefresh" :size="18" />
+          <AppIcon name="refresh" :size="18" />
           刷新采样
         </button>
       </div>
@@ -456,7 +449,7 @@ defineExpose({ reload });
           class="md3e-btn md3e-btn--tonal"
           :disabled="addingPlayer || newPlayerName.trim().length < 3"
         >
-          <AppIcon :path="mdiPlus" :size="18" />
+          <AppIcon name="plus" :size="18" />
           添加白名单
         </button>
       </form>
@@ -527,7 +520,7 @@ defineExpose({ reload });
               class="md3e-btn md3e-btn--text md3e-btn--sm"
               @click="handleUnpin(bk)"
             >
-              <AppIcon :path="mdiPinOffOutline" :size="16" />
+              <AppIcon name="pin-off" :size="16" />
               解除固化
             </button>
             <button
@@ -536,7 +529,7 @@ defineExpose({ reload });
               class="md3e-btn md3e-btn--outlined md3e-btn--sm"
               @click="openPinDialog(bk)"
             >
-              <AppIcon :path="mdiPin" :size="16" />
+              <AppIcon name="pin" :size="16" />
               固化版本
             </button>
           </div>

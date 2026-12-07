@@ -8,6 +8,7 @@ import {
   type ThemeSurfaceStyle,
 } from "../../../shared/builtins";
 import type { Settings } from "../../../shared/models";
+import { toUserMessage } from "../../lib/api";
 import { useWorkspace } from "../../stores/workspace";
 import AppSelect, { type SelectOption } from "../AppSelect.vue";
 
@@ -86,7 +87,7 @@ async function saveSettings() {
     emit("notify", { text: "网站默认外观已保存", kind: "success" });
   } catch (error: unknown) {
     emit("notify", {
-      text: error instanceof Error ? error.message : String(error),
+      text: toUserMessage(error, "保存网站默认外观失败，请稍后重试"),
       kind: "error",
     });
   }

@@ -1,9 +1,4 @@
 <script setup lang="ts">
-import {
-  mdiAlertOutline,
-  mdiChevronDown,
-  mdiInformationOutline,
-} from "@mdi/js";
 import { resolvePrimaryPackDownload } from "../../../shared/packs";
 import AppIcon from "../AppIcon.vue";
 import ServerCard, { type ServerExtraAction } from "../ServerCard.vue";
@@ -53,7 +48,7 @@ function resetClientTiming() {
     >
       <div class="md3e-alert-main">
         <span class="md3e-alert-icon">
-          <AppIcon :path="mdiAlertOutline" :size="20" />
+          <AppIcon name="alert" :size="20" />
         </span>
         <div class="md3e-alert-body">
           实时状态没刷出来，直接复制下方地址进服即可。
@@ -67,7 +62,7 @@ function resetClientTiming() {
     >
       <div class="md3e-alert-main">
         <span class="md3e-alert-icon">
-          <AppIcon :path="mdiInformationOutline" :size="20" />
+          <AppIcon name="info" :size="20" />
         </span>
         <div class="md3e-alert-body">服务器正在准备，请稍候。</div>
       </div>
@@ -87,7 +82,7 @@ function resetClientTiming() {
       <summary class="md3e-disclosure-summary">
         <span class="md3e-disclosure-summary-title">临时调整刷新参数</span>
         <AppIcon
-          :path="mdiChevronDown"
+          name="chevron-down"
           :size="20"
           class="md3e-disclosure-chevron"
         />

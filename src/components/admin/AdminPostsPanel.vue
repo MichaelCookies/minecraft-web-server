@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
-import { mdiChevronDown, mdiPlus } from "@mdi/js";
 import type { Post } from "../../../shared/models";
 import AppIcon from "../AppIcon.vue";
+import { toUserMessage } from "../../lib/api";
 import { useWorkspace } from "../../stores/workspace";
 
 const emit = defineEmits<{
@@ -57,7 +57,7 @@ async function savePosts() {
     emit("notify", { text: "保存成功", kind: "success" });
   } catch (error: unknown) {
     emit("notify", {
-      text: error instanceof Error ? error.message : String(error),
+      text: toUserMessage(error, "保存公告失败，请稍后重试"),
       kind: "error",
     });
   }
@@ -72,7 +72,7 @@ defineExpose({ reload });
   <div role="tabpanel">
     <div class="action-row action-row--top">
       <button type="button" class="md3e-btn md3e-btn--tonal" @click="addPost">
-        <AppIcon :path="mdiPlus" :size="18" />
+        <AppIcon name="plus" :size="18" />
         新增公告
       </button>
     </div>
@@ -89,7 +89,7 @@ defineExpose({ reload });
             <span>{{ post.title }}</span>
           </span>
           <AppIcon
-            :path="mdiChevronDown"
+            name="chevron-down"
             :size="20"
             class="md3e-disclosure-chevron"
           />

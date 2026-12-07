@@ -1,6 +1,6 @@
 import { defineStore } from "pinia";
 import { computed, ref } from "vue";
-import { api } from "../lib/api";
+import { api, toUserMessage } from "../lib/api";
 
 type Principal = {
   accountId: string;
@@ -34,7 +34,7 @@ export const useAuth = defineStore("auth", () => {
       });
       principal.value = result.principal;
     } catch (e) {
-      error.value = e instanceof Error ? e.message : String(e);
+      error.value = toUserMessage(e, "登录未能完成，请稍后重试");
       throw e;
     } finally {
       loading.value = false;
